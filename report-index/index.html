@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Framework speed comparison - Allure reports</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 640px; margin: 4rem auto; padding: 0 1rem; color: #1a1a1a; }
+    h1 { font-size: 1.5rem; }
+    ul { line-height: 2; font-size: 1.1rem; }
+    a { color: #0b5fff; }
+    p.note { color: #666; font-size: 0.9rem; }
+  </style>
+</head>
+<body>
+  <h1>UI test framework speed comparison</h1>
+  <p>Latest Allure reports from <code>main</code> - same 5 scenarios, same site, same browser, same runner:</p>
+  <ul>
+    <li><a href="selenium/">Selenium (pytest)</a></li>
+    <li><a href="playwright/">Playwright</a></li>
+    <li><a href="cypress/">Cypress</a></li>
+    <li><a href="robot/">Robot Framework</a></li>
+  </ul>
+  <p class="note">
+    Source and measured timings:
+    <a href="https://github.com/mghazalde/framework-speed-comparison">github.com/mghazalde/framework-speed-comparison</a>
+  </p>
+</body>
+</html>

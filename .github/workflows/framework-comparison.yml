@@ -1,0 +1,111 @@
+name: Framework speed comparison
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: write # commit the regenerated README table + timings.json
+  pages: write # publish the Allure reports
+  id-token: write
+
+concurrency:
+  group: framework-comparison
+  cancel-in-progress: false
+
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    env:
+      RUNNER_DESCRIPTION: GitHub Actions ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            playwright/package-lock.json
+            cypress/package-lock.json
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - name: Install Python dependencies
+        run: pip install -r selenium/requirements.txt -r robot/requirements.txt
+
+      - name: Install Node dependencies
+        run: |
+          npm ci --prefix playwright
+          npm ci --prefix cypress
+          npm install --global allure-commandline
+
+      - name: Chrome version
+        run: google-chrome --version
+
+      # Each suite: 1 warm-up run, then 3 timed runs, sequentially on this
+      # same runner. Any failing test fails the step and the whole run.
+      - name: Measure Selenium (pytest)
+        run: python scripts/measure.py --suite selenium --label "Selenium (pytest)" --stack "Python + Selenium 4 + pytest" --clean-dir allure-results --workdir selenium -- python -m pytest
+
+      - name: Measure Playwright
+        run: python scripts/measure.py --suite playwright --label "Playwright" --stack "TypeScript + Playwright Test" --clean-dir allure-results --workdir playwright -- npx playwright test
+
+      - name: Measure Cypress
+        run: python scripts/measure.py --suite cypress --label "Cypress" --stack "JavaScript + Cypress" --clean-dir allure-results --workdir cypress -- npx cypress run --browser chrome --headless
+
+      - name: Measure Robot Framework
+        run: python scripts/measure.py --suite robot --label "Robot Framework" --stack "Robot Framework + SeleniumLibrary" --clean-dir allure-results --workdir robot -- robot --listener allure_robotframework:allure-results --outputdir robot-output tests/the_internet.robot
+
+      - name: Generate Allure reports
+        run: |
+          mkdir -p site
+          allure generate selenium/allure-results -o site/selenium --clean
+          allure generate playwright/allure-results -o site/playwright --clean
+          allure generate cypress/allure-results -o site/cypress --clean
+          allure generate robot/allure-results -o site/robot --clean
+          cp report-index/index.html site/index.html
+
+      - name: Update README comparison table
+        run: python scripts/update_readme.py
+
+      - name: Commit measured results
+        run: |
+          if [[ -n $(git status --porcelain README.md timings.json) ]]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add README.md timings.json
+            git commit -m "Update comparison table from measured CI timings [skip ci]"
+            git push
+          else
+            echo "No changes to commit"
+          fi
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+      - name: Upload raw results
+        uses: actions/upload-artifact@v4
+        with:
+          name: timings
+          path: timings.json
+
+  deploy:
+    needs: compare
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

@@ -1,0 +1,13 @@
+{
+  "name": "cypress-suite",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Shared scenarios, Cypress implementation",
+  "scripts": {
+    "test": "cypress run --browser chrome --headless"
+  },
+  "devDependencies": {
+    "allure-cypress": "^3.0.0",
+    "cypress": "^13.17.0"
+  }
+}
