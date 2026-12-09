@@ -1,0 +1,52 @@
+{
+  "suites": {
+    "selenium": {
+      "label": "Selenium (pytest)",
+      "stack": "Python + Selenium 4 + pytest",
+      "runs": [
+        9.8,
+        10.0,
+        9.9
+      ],
+      "median": 9.9,
+      "status": "passed"
+    },
+    "playwright": {
+      "label": "Playwright",
+      "stack": "TypeScript + Playwright Test",
+      "runs": [
+        9.7,
+        9.6,
+        9.7
+      ],
+      "median": 9.7,
+      "status": "passed"
+    },
+    "cypress": {
+      "label": "Cypress",
+      "stack": "JavaScript + Cypress",
+      "runs": [
+        13.9,
+        13.6,
+        14.2
+      ],
+      "median": 13.9,
+      "status": "passed"
+    },
+    "robot": {
+      "label": "Robot Framework",
+      "stack": "Robot Framework + SeleniumLibrary",
+      "runs": [
+        10.8,
+        10.7,
+        10.7
+      ],
+      "median": 10.7,
+      "status": "passed"
+    }
+  },
+  "repetitions": 3,
+  "warmup_runs": 1,
+  "measured_at": "2026-12-09 07:39 UTC",
+  "runner": "GitHub Actions ubuntu-latest"
+}
